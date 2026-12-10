@@ -1,5 +1,5 @@
-const SUPABASE_URL = "https://yoywnhuewdxkfuqwrbbt.supabase.co";
-const SUPABASE_KEY = "sb_publishable_5LW2Y6nn91TMXBbK3CADMg_DvdsypxT"; // Publishable Key (pública por definição; o acesso é protegido por RLS no banco)
+const SUPABASE_URL = "https://xwnedqfyapfregdmafql.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XGt8_P02zTOF2ztEFkuEeQ_xNUxlc-c"; // Publishable Key (pública por definição; o acesso é protegido por RLS no banco)
 
 // Atenção: o SDK do CDN já cria a variável global "supabase". Por isso o cliente se chama "sb".
 let sb;

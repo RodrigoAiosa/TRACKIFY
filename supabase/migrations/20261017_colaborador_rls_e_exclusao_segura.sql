@@ -24,8 +24,10 @@ grant execute on function private.is_gestor() to authenticated;
 
 -- ============ PERFIS ============
 drop policy if exists "Acesso proprio perfil" on public.perfis;
+drop policy if exists perfis_select on public.perfis;
 create policy perfis_select on public.perfis for select to authenticated
   using (id = (select auth.uid()) or private.is_gestor());
+drop policy if exists perfis_update_proprio on public.perfis;
 create policy perfis_update_proprio on public.perfis for update to authenticated
   using (id = (select auth.uid())) with check (id = (select auth.uid()));
 -- colaborador só pode editar dados pessoais (nunca role, gestor_id, etc.)
@@ -34,22 +36,29 @@ grant update (nome_completo, sexo, celular) on public.perfis to authenticated;
 
 -- ============ APONTAMENTOS_PONTO ============
 drop policy if exists "Acesso proprio ponto" on public.apontamentos_ponto;
+drop policy if exists ponto_select on public.apontamentos_ponto;
 create policy ponto_select on public.apontamentos_ponto for select to authenticated
   using (usuario_id = (select auth.uid()) or private.is_gestor());
+drop policy if exists ponto_insert on public.apontamentos_ponto;
 create policy ponto_insert on public.apontamentos_ponto for insert to authenticated
   with check (usuario_id = (select auth.uid()));
+drop policy if exists ponto_update_proprio on public.apontamentos_ponto;
 create policy ponto_update_proprio on public.apontamentos_ponto for update to authenticated
   using (usuario_id = (select auth.uid()) and coalesce(registro_travado, false) = false)
   with check (usuario_id = (select auth.uid()));
+drop policy if exists ponto_update_gestor on public.apontamentos_ponto;
 create policy ponto_update_gestor on public.apontamentos_ponto for update to authenticated
   using (private.is_gestor()) with check (private.is_gestor());
+drop policy if exists ponto_delete_proprio on public.apontamentos_ponto;
 create policy ponto_delete_proprio on public.apontamentos_ponto for delete to authenticated
   using (usuario_id = (select auth.uid()) and coalesce(registro_travado, false) = false);
 
 -- ============ APONTAMENTOS_ATIVIDADES ============
 drop policy if exists "Acesso proprias atividades" on public.apontamentos_atividades;
+drop policy if exists atividades_select on public.apontamentos_atividades;
 create policy atividades_select on public.apontamentos_atividades for select to authenticated
   using (usuario_id = (select auth.uid()) or gestor_id = (select auth.uid()) or private.is_gestor());
+drop policy if exists atividades_insert on public.apontamentos_atividades;
 create policy atividades_insert on public.apontamentos_atividades for insert to authenticated
   with check (
     usuario_id = (select auth.uid())
@@ -57,14 +66,17 @@ create policy atividades_insert on public.apontamentos_atividades for insert to 
       select 1 from public.apontamentos_ponto p
       where p.id = ponto_id and p.usuario_id = (select auth.uid())))
   );
+drop policy if exists atividades_update_proprio on public.apontamentos_atividades;
 create policy atividades_update_proprio on public.apontamentos_atividades for update to authenticated
   using (usuario_id = (select auth.uid())
          and coalesce(registro_travado, false) = false
          and status_aprovacao is not distinct from 'Pendente')
   with check (usuario_id = (select auth.uid()));
+drop policy if exists atividades_update_gestor on public.apontamentos_atividades;
 create policy atividades_update_gestor on public.apontamentos_atividades for update to authenticated
   using (gestor_id = (select auth.uid()) or private.is_gestor())
   with check (gestor_id = (select auth.uid()) or private.is_gestor());
+drop policy if exists atividades_delete_proprio on public.apontamentos_atividades;
 create policy atividades_delete_proprio on public.apontamentos_atividades for delete to authenticated
   using (usuario_id = (select auth.uid())
          and coalesce(registro_travado, false) = false
